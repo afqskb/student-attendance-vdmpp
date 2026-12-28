@@ -1,7 +1,7 @@
 class AttendanceSystem is subclass of Types
 
 instance variables
-  -- [Objective 2]: a map holds only one status for each (session, student)
+  -- [Objective 2]: a map holds only one status for each of session, student
   public records : map Key to Status := {|->};
   schedule : SessionSchedule;
 
