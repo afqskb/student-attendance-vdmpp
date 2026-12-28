@@ -1,9 +1,21 @@
+
 class Types
 
 types
+  -- Student identification
   public StudentID = nat1;
+
+  -- Class session identification
   public SessionID = nat1;
+
+  -- Attendance status
   public Status = <Present> | <Absent> | <Late>;
+
+  -- Unique attendance record key
   public Key = SessionID * StudentID;
+
+values
+  -- Minimum attendance percentage
+  public MIN_ATTENDANCE_RATE : real = 80.0;
 
 end Types
