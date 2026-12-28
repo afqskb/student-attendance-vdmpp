@@ -1,0 +1,9 @@
+class Types
+
+types
+  public StudentID = nat1;
+  public SessionID = nat1;
+  public Status = <Present> | <Absent> | <Late>;
+  public Key = SessionID * StudentID;
+
+end Types
