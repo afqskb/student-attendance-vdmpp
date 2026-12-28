@@ -1,0 +1,62 @@
+class StudentRegistry is subclass of Types
+
+types
+  public StudentInfo :: name : seq of char
+                       email : seq of char
+                       registrationDate : nat1
+  inv mk_StudentInfo(name, email, -) ==
+    len name > 0 and len email > 0;
+
+instance variables
+  -- [Objective 4]: maintain an organized registry of students
+  -- Each student ID maps to exactly one StudentInfo record
+  public registry : map StudentID to StudentInfo := {|->};
+
+  -- [Objective 4]: invariant ensures unique student IDs and data consistency
+  inv card dom registry = card rng registry;
+
+operations
+  -- [Objective 4]: AddStudent ensures reliable, organized tracking with unique IDs
+  -- Precondition blocks duplicate registration (uniqueness constraint)
+  public AddStudent : StudentID * seq of char * seq of char * nat1 ==> ()
+  AddStudent(id, name, email, date) ==
+    registry := registry ++ {id |-> mk_StudentInfo(name, email, date)}
+  pre id not in set dom registry
+      and len name > 0
+      and len email > 0
+  post id in set dom registry
+       and registry(id) = mk_StudentInfo(name, email, date)
+       and dom registry = dom registry~ union {id};
+
+  -- [Objective 4]: RemoveStudent maintains consistency by ensuring
+  -- only existing students can be removed
+  public RemoveStudent : StudentID ==> ()
+  RemoveStudent(id) ==
+    registry := {id} <-: registry
+  pre id in set dom registry
+  post id not in set dom registry
+       and dom registry = dom registry~ \ {id};
+
+  -- [Objective 4]: GetStudent provides safe retrieval of student records
+  -- supporting consistent tracking and authorized access
+  public GetStudent : StudentID ==> StudentInfo
+  GetStudent(id) ==
+    return registry(id)
+  pre id in set dom registry
+  post RESULT = registry(id);
+
+  -- [Objective 4]: GetAllStudents enables organized review of complete
+  -- student registry for consistent system administration
+  public GetAllStudents : () ==> map StudentID to StudentInfo
+  GetAllStudents() ==
+    return registry
+  post RESULT = registry;
+
+  -- [Objective 4]: IsStudentRegistered checks uniqueness constraint
+  -- supporting duplicate prevention at registration time
+  public IsStudentRegistered : StudentID ==> bool
+  IsStudentRegistered(id) ==
+    return id in set dom registry
+  post RESULT <=> id in set dom registry;
+
+end StudentRegistry
