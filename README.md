@@ -33,7 +33,7 @@ The specification is confined to a single institution and covers:
 | 4 | Muhammad Afiq Bin Sakub | 102719 | `AttendanceSystem.vpp` | `MarkAttendance` operation & duplicate-prevention precondition/map | Objectives 1 & 2 |
 | 5 |  |  | `AccessControl.vpp` | Authorization checks for retrieving and updating records safely | Objective 4 |
 | 6 | Muhammad Izzan Danish Bin Mohd Taufik | 102754 | `AttendanceReport.vpp` | Percentage calculation (including 0-session edge case) & low-attendance flagging | Objective 3 |
-| 7 |  |  | `TestRunner.vpp` | Interpreter test runs, Log Window verification & final 10-minute video | Verification[cite: 3, 4] |
+| 7 | Norhadeef Danish Eidraky bin Norhelmy | 97636 | `TestRunner.vpp` | Interpreter test runs, Log Window verification & final 10-minute video | Verification[cite: 3, 4] |
 
 ---
 
