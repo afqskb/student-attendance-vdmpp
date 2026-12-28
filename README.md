@@ -27,7 +27,7 @@ The specification is confined to a single institution and covers:
 
 | No. | Name | Matric No. | Assigned File | Responsibility | Objective Focus |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Mohammad Zulirfan Bin Norul |  | `Types.vpp` | Shared types, enums (`Status`), constants, and integration | Architecture |
+| 1 | Mohammad Zulirfan Bin Norul | 105084 | `Types.vpp` | Shared types, enums (`Status`), constants, and integration | Architecture |
 | 2 | Clarance Owen Anak Lin | 98534 | `StudentRegistry.vpp` | Student registration & uniqueness invariants | Objective 4 |
 | 3 |  |  | `SessionSchedule.vpp` | Class session creation/closure & enrolled students | Objectives 1 & 4 |
 | 4 | Muhammad Afiq Bin Sakub | 102719 | `AttendanceSystem.vpp` | `MarkAttendance` operation & duplicate-prevention precondition/map | Objectives 1 & 2 |
