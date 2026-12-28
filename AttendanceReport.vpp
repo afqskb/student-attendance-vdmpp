@@ -1,0 +1,48 @@
+-- Member 6: Muhammad Izzan Danish Bin Mohd Taufik (102754)
+-- [Objective 3]: Calculate attendance percentages and
+-- identify students below the minimum attendance rate.
+
+class AttendanceReport is subclass of Types
+
+values
+
+  -- Minimum attendance percentage
+  public MIN_ATTENDANCE_RATE : real = 80.0;
+
+functions
+
+  -- Calculate total classes attended
+  -- Present and Late are counted as attended
+  public static TotalAttended :
+    StudentID * set of SessionID * map Key to Status -> nat
+  TotalAttended(student, sessions, records) ==
+    card {s | s in set sessions &
+      mk_(s, student) in set dom records and
+      records(mk_(s, student)) in set {<Present>, <Late>}}
+  post RESULT <= card sessions;
+
+  -- Calculate attendance percentage
+  -- Prevent division by zero
+  public static AttendancePercentage :
+    StudentID * set of SessionID * map Key to Status +> real
+  AttendancePercentage(student, sessions, records) ==
+    if card sessions = 0
+    then 0.0
+    else (100.0 * TotalAttended(student, sessions, records))
+         / card sessions
+  pre forall s in set sessions &
+    mk_(s, student) in set dom records
+  post RESULT >= 0 and RESULT <= 100;
+
+  -- Identify students with low attendance
+  public static IsLowAttendance :
+    StudentID * set of SessionID * map Key to Status +> bool
+  IsLowAttendance(student, sessions, records) ==
+    sessions <> {} and
+    AttendancePercentage(student, sessions, records)
+      < MIN_ATTENDANCE_RATE
+  pre forall s in set sessions &
+    mk_(s, student) in set dom records
+  post sessions = {} => RESULT = false;
+
+end AttendanceReport
