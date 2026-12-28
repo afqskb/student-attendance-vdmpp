@@ -1,0 +1,30 @@
+class AttendanceSystem is subclass of Types
+
+instance variables
+  -- [Objective 2]: a map holds only one status for each (session, student)
+  public records : map Key to Status := {|->};
+  schedule : SessionSchedule;
+
+operations
+  public AttendanceSystem : SessionSchedule ==> AttendanceSystem
+  AttendanceSystem(s) == schedule := s;
+
+  -- [Objective 1]: one call marks one student
+  -- [Objective 2]: the last line of the pre-condition blocks duplicates
+  public MarkAttendance : SessionID * StudentID * Status ==> ()
+  MarkAttendance(s, i, mark) ==
+    records := records munion {mk_(s, i) |-> mark}
+  pre s in set dom schedule.sessions
+      and schedule.sessions(s).isOpen
+      and i in set schedule.sessions(s).enrolled
+      and mk_(s, i) not in set dom records
+  post records = records~ munion {mk_(s, i) |-> mark};
+
+  -- [Objective 4]: corrections may only change an existing record
+  public UpdateStatus : SessionID * StudentID * Status ==> ()
+  UpdateStatus(s, i, mark) ==
+    records := records ++ {mk_(s, i) |-> mark}
+  pre mk_(s, i) in set dom records
+  post records = records~ ++ {mk_(s, i) |-> mark};
+
+end AttendanceSystem
