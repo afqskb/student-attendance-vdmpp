@@ -1,0 +1,77 @@
+class AccessControl is subclass of Types
+
+types
+  -- [Objective 4]: one audit entry for each correction
+  public Change ::
+    editor : UserID
+    session : SessionID
+    student : StudentID
+    oldMark : Status
+    newMark : Status;
+
+instance variables
+  users : map UserID to Role := {|->};
+  -- [Objective 4]: append-only history, so old marks are never lost
+  history : seq of Change := [];
+  attendance : AttendanceSystem;
+
+functions
+  -- [Objective 4]: only lecturers and admins may mark or correct
+  public IsStaff : map UserID to Role * UserID -> bool
+  IsStaff(us, u) ==
+    u in set dom us and us(u) in set {<Admin>, <Lecturer>};
+
+  -- [Objective 4]: students may view their own records only
+  public CanView : map UserID to Role * UserID * StudentID -> bool
+  CanView(us, u, i) ==
+    IsStaff(us, u)
+    or (u in set dom us and us(u) = <Student> and u = i);
+
+operations
+  public AccessControl : AttendanceSystem * UserID ==> AccessControl
+  AccessControl(a, admin) ==
+  ( attendance := a;
+    users := {admin |-> <Admin>}
+  );
+
+  public AddUser : UserID * UserID * Role ==> ()
+  AddUser(by_user, newUser, role) ==
+    users := users munion {newUser |-> role}
+  pre by_user in set dom users and users(by_user) = <Admin>
+      and newUser not in set dom users
+  post users = users~ munion {newUser |-> role};
+
+  -- [Objective 1]: authorised marking; duplicates are still blocked
+  public MarkAttendance :
+    UserID * SessionID * StudentID * Status ==> ()
+  MarkAttendance(u, s, i, mark) ==
+    attendance.MarkAttendance(s, i, mark)
+  pre IsStaff(users, u);
+
+  -- [Objective 4]: safe retrieval of one record
+  public GetRecord : UserID * SessionID * StudentID ==> Status
+  GetRecord(u, s, i) ==
+    return attendance.records(mk_(s, i))
+  pre CanView(users, u, i)
+      and mk_(s, i) in set dom attendance.records;
+
+  -- [Objective 4]: update an existing record and log the old value
+  public UpdateStatus :
+    UserID * SessionID * StudentID * Status ==> ()
+  UpdateStatus(u, s, i, mark) ==
+  ( history := history ^
+      [mk_Change(u, s, i, attendance.records(mk_(s, i)), mark)];
+    attendance.UpdateStatus(s, i, mark)
+  )
+  pre IsStaff(users, u)
+      and mk_(s, i) in set dom attendance.records
+  post len history = len history~ + 1
+       and history(1,...,len history~) = history~
+       and attendance.records(mk_(s, i)) = mark;
+
+  public GetHistory : UserID ==> seq of Change
+  GetHistory(u) ==
+    return history
+  pre IsStaff(users, u);
+
+end AccessControl
