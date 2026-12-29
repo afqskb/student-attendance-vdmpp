@@ -1,0 +1,99 @@
+class TestRunner is subclass of Types
+
+operations
+  -- [Objective 1], [Objective 3], [Objective 4]: verify valid workflow, reporting, and audit history
+  public RunValidFlow : () ==> real * real * bool * bool * nat
+  RunValidFlow() ==
+    (
+      dcl reg : StudentRegistry := new StudentRegistry();
+      dcl sch : SessionSchedule := new SessionSchedule();
+      dcl sys : AttendanceSystem := new AttendanceSystem(sch);
+      dcl acc : AccessControl := new AccessControl(sys, 900);
+
+      reg.AddStudent(1, "Ali", "ali@unimas.my", 20260901);
+      reg.AddStudent(2, "Siti", "siti@unimas.my", 20260901);
+
+      acc.AddUser(900, 10, <Lecturer>);
+      acc.AddUser(900, 1, <Student>);
+
+      sch.CreateSession(101, "2026-10-01", "TMA3093", {1, 2});
+      sch.CreateSession(102, "2026-10-08", "TMA3093", {1, 2});
+
+      acc.MarkAttendance(10, 101, 1, <Present>);
+      acc.MarkAttendance(10, 102, 1, <Late>);
+
+      acc.MarkAttendance(10, 101, 2, <Present>);
+      acc.MarkAttendance(10, 102, 2, <Absent>);
+
+      acc.UpdateStatus(10, 102, 1, <Present>);
+
+      let - = acc.GetRecord(1, 101, 1) in skip;
+
+      sch.CloseSession(101);
+
+      let p1 = AttendanceReport`AttendancePercentage(1, {101, 102}, sys.records),
+          p2 = AttendanceReport`AttendancePercentage(2, {101, 102}, sys.records),
+          low1 = AttendanceReport`IsLowAttendance(1, {101, 102}, sys.records),
+          low2 = AttendanceReport`IsLowAttendance(2, {101, 102}, sys.records),
+          histLen = len acc.GetHistory(10)
+      in
+        return mk_(p1, p2, low1, low2, histLen);
+    );
+
+  -- [Objective 2]: blocks duplicate attendance mark in the same session
+  public RunDuplicateTest : () ==> ()
+  RunDuplicateTest() ==
+    (
+      dcl sch : SessionSchedule := new SessionSchedule();
+      dcl sys : AttendanceSystem := new AttendanceSystem(sch);
+      dcl acc : AccessControl := new AccessControl(sys, 900);
+
+      acc.AddUser(900, 10, <Lecturer>);
+      sch.CreateSession(101, "2026-10-01", "TMA3093", {1});
+      acc.MarkAttendance(10, 101, 1, <Present>);
+      acc.MarkAttendance(10, 101, 1, <Absent>);
+    );
+
+  -- [Objective 3]: safe division-by-zero handling when total sessions = 0
+  public RunZeroSessionReportTest : () ==> real * bool
+  RunZeroSessionReportTest() ==
+    (
+      let pct = AttendanceReport`AttendancePercentage(1, {}, {|->}),
+          low = AttendanceReport`IsLowAttendance(1, {}, {|->})
+      in
+        return mk_(pct, low);
+    );
+
+  -- [Objective 4]: blocks unauthorized student from updating attendance records
+  public RunUnauthorizedUpdateTest : () ==> ()
+  RunUnauthorizedUpdateTest() ==
+    (
+      dcl sch : SessionSchedule := new SessionSchedule();
+      dcl sys : AttendanceSystem := new AttendanceSystem(sch);
+      dcl acc : AccessControl := new AccessControl(sys, 900);
+
+      acc.AddUser(900, 10, <Lecturer>);
+      acc.AddUser(900, 1, <Student>);
+      sch.CreateSession(101, "2026-10-01", "TMA3093", {1});
+      acc.MarkAttendance(10, 101, 1, <Present>);
+
+      acc.UpdateStatus(1, 101, 1, <Absent>);
+    );
+
+  -- [Objective 4]: blocks student from viewing another student's record
+  public RunUnauthorizedViewTest : () ==> Status
+  RunUnauthorizedViewTest() ==
+    (
+      dcl sch : SessionSchedule := new SessionSchedule();
+      dcl sys : AttendanceSystem := new AttendanceSystem(sch);
+      dcl acc : AccessControl := new AccessControl(sys, 900);
+
+      acc.AddUser(900, 10, <Lecturer>);
+      acc.AddUser(900, 1, <Student>);
+      sch.CreateSession(101, "2026-10-01", "TMA3093", {1, 2});
+      acc.MarkAttendance(10, 101, 2, <Absent>);
+
+      return acc.GetRecord(1, 101, 2);
+    );
+
+end TestRunner
